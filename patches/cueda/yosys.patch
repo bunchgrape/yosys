@@ -11,3 +11,15 @@
  	# Tests.
  	add_subdirectory(tests/unit)
  
+--- a/frontends/ast/genrtlil.cc
++++ b/frontends/ast/genrtlil.cc
+@@ -1563,6 +1563,9 @@
+ 				memory->start_offset = children[1]->range_left;
+ 				memory->size = children[1]->range_right - children[1]->range_left + 1;
+ 			}
++			// CUEDA: the word's declared bit range, as a wire's start_offset/upto, for naming the flops
++			memory->set_intvec_attribute(ID(cueda_word_start_offset), {children[0]->range_right});
++			memory->set_bool_attribute(ID(cueda_word_upto), children[0]->range_swapped);
+ 			check_unique_id(current_module, memory->name, this, "memory");
+ 			current_module->memories[memory->name] = memory;
+ 

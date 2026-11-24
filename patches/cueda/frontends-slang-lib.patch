@@ -83,3 +83,20 @@ index 2333931..9f81642 100644
          )
      endif()
  endif()
+--- a/src/slang_frontend.cc
++++ b/src/slang_frontend.cc
+@@ -2585,6 +2585,14 @@
+ 				auto range = sym.getType().getFixedRange();
+ 				m->start_offset = range.lower();
+ 				m->size = range.width();
++				// CUEDA: the word's declared bit range, as a wire's start_offset/upto, for naming the flops
++				auto &elem_type = sym.getType().getArrayElementType()->getCanonicalType();
++				if (elem_type.kind == ast::SymbolKind::PackedArrayType &&
++						elem_type.as<ast::PackedArrayType>().elementType.isScalar()) {
++					auto elem_range = elem_type.getFixedRange();
++					m->set_intvec_attribute(ID(cueda_word_start_offset), {elem_range.lower()});
++					m->set_bool_attribute(ID(cueda_word_upto), !elem_range.isDescending());
++				}
+ 				netlist.canvas->memories[m->name] = m;
+ 				netlist.emitted_mems[m->name] = {};
+ 
