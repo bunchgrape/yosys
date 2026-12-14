@@ -1,0 +1,30 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -233,6 +233,27 @@
+ 	PURPOSE "Implementing Verilog DPI-C"
+ )
+ 
++# CUEDA: link libffi statically, so the binaries do not need libffi.so at run time.
++if (libffi_FOUND)
++	find_library(libffi_STATIC_LIBRARY
++		NAMES ${CMAKE_STATIC_LIBRARY_PREFIX}ffi${CMAKE_STATIC_LIBRARY_SUFFIX}
++		HINTS ${libffi_STATIC_LIBRARY_DIRS} ${libffi_LIBRARY_DIRS} ${libffi_LIBDIR}
++	)
++	if (libffi_STATIC_LIBRARY)
++		message(STATUS "Linking static libffi ${libffi_STATIC_LIBRARY}")
++		set_target_properties(PkgConfig::libffi PROPERTIES
++			INTERFACE_LINK_LIBRARIES "${libffi_STATIC_LIBRARY}"
++		)
++		# Without it, Windows' ffi.h declares the functions dllimport.
++		set_property(TARGET PkgConfig::libffi APPEND PROPERTY
++			INTERFACE_COMPILE_DEFINITIONS FFI_STATIC_BUILD
++		)
++	else()
++		message(WARNING "Static libffi not found, linking the shared one. "
++			"Set libffi_STATIC_LIBRARY to a libffi.a, or YOSYS_WITHOUT_LIBFFI=ON.")
++	endif()
++endif()
++
+ pkg_config_import(editline MODULES libedit)
+ set_package_properties(editline PROPERTIES
+ 	URL "https://www.thrysoee.dk/editline/"

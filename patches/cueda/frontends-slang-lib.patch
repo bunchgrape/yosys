@@ -100,3 +100,23 @@ index 2333931..9f81642 100644
  				netlist.canvas->memories[m->name] = m;
  				netlist.emitted_mems[m->name] = {};
  
+--- a/src/builder.cc
++++ b/src/builder.cc
+@@ -371,10 +371,14 @@
+ 		// Defer to three-valued evaluation over a representation of the operators.
+ 		// This is a bit much, but I'm writing this tired and don't trust doing it
+ 		// another way.
+-		int width = std::max(a.size(), b.size());
++		// CUEDA: the top step below takes the sign of a-b, which is a<b only one bit wider than
++		// both operands (zero-extended unless both are signed, as for the $lt cell); over the
++		// operand width alone a-b overflows: 4'd0 < 4'd9 folded to 0, and signed 0 < -8 to 1
++		bool is_signed = a_signed && b_signed;
++		int width = std::max(a.size(), b.size()) + 1;
+ 		for (int i = 0; i < width; i++) {
+-			RTLIL::SigBit abit = i < a.size() ? a[i] : (a_signed ? a.msb() : RTLIL::S0);
+-			RTLIL::SigBit bbit = i < b.size() ? b[i] : (b_signed ? b.msb() : RTLIL::S0);
++			RTLIL::SigBit abit = i < a.size() ? a[i] : (is_signed ? a.msb() : RTLIL::S0);
++			RTLIL::SigBit bbit = i < b.size() ? b[i] : (is_signed ? b.msb() : RTLIL::S0);
+ 			al = ThreeValued::convert(abit);
+ 			bl = ThreeValued::convert(bbit);
+ 			if (op.in(ID($gt), ID($ge)))

@@ -26,6 +26,9 @@ apply_cueda_patch \
     "${yosys_root}" \
     "${yosys_root}/patches/cueda/yosys.patch"
 apply_cueda_patch \
+    "${yosys_root}" \
+    "${yosys_root}/patches/cueda/libffi-static.patch"
+apply_cueda_patch \
     "${yosys_root}/frontends/slang/lib" \
     "${yosys_root}/patches/cueda/frontends-slang-lib.patch"
 apply_cueda_patch \
